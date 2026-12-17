@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "sculta",
+  "name": "Sculta",
+  "publisher": "Sansa (fork of wrong-nebula/sculta)",
+  "description": "3D modeling for agents: build parts and assemblies, run booleans, check them, and export GLB, STL or a rendered preview, without Blender.",
+  "homepage": "https://github.com/Sansa-Organisation/sculta",
+  "free": { "summary": "Free and open source (GPL-3.0). Runs entirely on this Mac." },
+  "connector": { "kind": "stdio", "command": "sculta-mcp", "args": [] },
+  "skills": { "source": "https://github.com/Sansa-Organisation/sculta/blob/main/SKILL.md" },
+  "install": {
+    "claudeCode": ["claude", "mcp", "add", "sculta", "--", "sculta-mcp"],
+    "codex": ["codex", "mcp", "add", "sculta", "--", "sculta-mcp"]
+  }
+}

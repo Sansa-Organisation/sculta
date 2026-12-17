@@ -1,0 +1,60 @@
+name: Monthly upstream check
+
+# On the 1st of each month, compare this fork with wrong-nebula/sculta and open
+# (or update) one issue listing upstream's new commits and latest release.
+# Nothing is merged automatically: a person merges upstream through a PR.
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/wrong-nebula/sculta.git
+          git fetch --quiet upstream main --tags
+          behind=$(git rev-list --count HEAD..upstream/main)
+          ahead=$(git rev-list --count upstream/main..HEAD)
+          latest=$(gh release view --repo wrong-nebula/sculta --json tagName --jq .tagName 2>/dev/null || echo "none")
+          title="Upstream check: $behind new upstream commits"
+          {
+            echo "Monthly check against wrong-nebula/sculta ($(date -u +%Y-%m-%d))."
+            echo
+            echo "- Upstream commits not in this fork: **$behind**"
+            echo "- Fork commits not upstream: **$ahead**"
+            echo "- Upstream's latest release: **$latest**"
+            echo
+            if [ "$behind" -gt 0 ]; then
+              echo "New upstream commits:"
+              echo
+              git log --oneline --no-merges HEAD..upstream/main | head -60 | sed 's/^/- /'
+              echo
+              echo "To take them: merge \`upstream/main\` into a branch, run the tests, and open a PR to \`main\`."
+            else
+              echo "Nothing new upstream."
+            fi
+          } > body.md
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label upstream-check --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ "$behind" -eq 0 ] && [ -z "$existing" ]; then
+            echo "Up to date; no issue needed."; exit 0
+          fi
+          gh label create upstream-check --repo "$GITHUB_REPOSITORY" --color BFD4F2 --description "Monthly upstream check" 2>/dev/null || true
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md --label upstream-check
+          fi
