@@ -14,11 +14,11 @@
     "assets": {
       "macos-aarch64": {
         "url": "https://github.com/Sansa-Organisation/sculta/releases/download/koda-clay-v0.1.0/koda-clay-macos-aarch64.tar.gz",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        "sha256": "2361114464b9f44812ee2d98d53ac12c2cd9aa69c64e4c59ee267384979442e6"
       },
       "macos-x86_64": {
         "url": "https://github.com/Sansa-Organisation/sculta/releases/download/koda-clay-v0.1.0/koda-clay-macos-x86_64.tar.gz",
-        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        "sha256": "d11d54b9df9bc2b82a06029d4d7598bce6caaf3b1e74f142a790e5fbe6241f71"
       }
     }
   },
