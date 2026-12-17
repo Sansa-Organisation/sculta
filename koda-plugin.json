@@ -1,15 +1,30 @@
 {
   "schema": 1,
-  "id": "sculta",
-  "name": "Sculta",
-  "publisher": "Sansa (fork of wrong-nebula/sculta)",
+  "id": "koda-clay",
+  "name": "Koda Clay",
+  "publisher": "Sansa",
   "description": "3D modeling for agents: build parts and assemblies, run booleans, check them, and export GLB, STL or a rendered preview, without Blender.",
   "homepage": "https://github.com/Sansa-Organisation/sculta",
   "free": { "summary": "Free and open source (GPL-3.0). Runs entirely on this Mac." },
-  "connector": { "kind": "stdio", "command": "sculta-mcp", "args": [] },
+  "license": { "id": "GPL-3.0", "source": "https://github.com/Sansa-Organisation/sculta", "basedOn": "Sculta by wrong-nebula" },
+  "connector": { "kind": "stdio", "command": "koda-clay-mcp", "args": [] },
+  "binary": {
+    "version": "0.1.0",
+    "path": "koda-clay-mcp",
+    "assets": {
+      "macos-aarch64": {
+        "url": "https://github.com/Sansa-Organisation/sculta/releases/download/koda-clay-v0.1.0/koda-clay-macos-aarch64.tar.gz",
+        "sha256": "2361114464b9f44812ee2d98d53ac12c2cd9aa69c64e4c59ee267384979442e6"
+      },
+      "macos-x86_64": {
+        "url": "https://github.com/Sansa-Organisation/sculta/releases/download/koda-clay-v0.1.0/koda-clay-macos-x86_64.tar.gz",
+        "sha256": "d11d54b9df9bc2b82a06029d4d7598bce6caaf3b1e74f142a790e5fbe6241f71"
+      }
+    }
+  },
   "skills": { "source": "https://github.com/Sansa-Organisation/sculta/blob/main/SKILL.md" },
   "install": {
-    "claudeCode": ["claude", "mcp", "add", "sculta", "--", "sculta-mcp"],
-    "codex": ["codex", "mcp", "add", "sculta", "--", "sculta-mcp"]
+    "claudeCode": ["claude", "mcp", "add", "koda-clay", "--", "koda-clay-mcp"],
+    "codex": ["codex", "mcp", "add", "koda-clay", "--", "koda-clay-mcp"]
   }
 }
