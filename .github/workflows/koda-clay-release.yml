@@ -1,0 +1,100 @@
+name: Koda Clay release (macOS)
+
+# Koda Clay is Sansa's build of this fork for Koda: Sculta's `sculta-mcp` and `sculta` CLI, built from
+# this fork and shipped as `koda-clay-mcp` and `koda-clay`. The binaries are renamed only when packaged,
+# so the crates keep upstream's names and upstream merges stay simple. GPL-3.0, like Sculta.
+#
+# - A pull request that changes this file builds and smoke-tests both Macs, and publishes nothing.
+# - A tag `koda-clay-v<version>` (e.g. koda-clay-v0.1.0) builds from that commit and makes a *draft*
+#   release with the archives and SHA256SUMS. A person checks it and publishes it; Koda's manifest then
+#   pins the archives' SHA-256 (`binary` in koda-plugin.json).
+# Signing and notarizing are not done here.
+
+on:
+  push:
+    tags: ["koda-clay-v*"]
+  pull_request:
+    paths:
+      - .github/workflows/koda-clay-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            asset: koda-clay-macos-aarch64
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            asset: koda-clay-macos-x86_64
+    env:
+      OUT: target/${{ matrix.target }}/static-release
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build sculta and sculta-mcp
+        run: |
+          cargo build --locked --profile static-release --target ${{ matrix.target }} -p sculta-cli -p sculta-mcp
+          mkdir -p pkg
+          cp "$OUT/sculta" pkg/koda-clay
+          cp "$OUT/sculta-mcp" pkg/koda-clay-mcp
+          cp LICENSE pkg/LICENSE
+          printf 'Koda Clay: based on Sculta by wrong-nebula (https://github.com/wrong-nebula/sculta).\nBuilt from https://github.com/%s at %s. GPL-3.0: see LICENSE.\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" > pkg/NOTICE
+          ls -l pkg
+
+      - name: Smoke test
+        run: |
+          pkg/koda-clay --version
+          printf 'flange = box(4,2,0.4) | cut(cyl(0.5,1))\n' > smoke.sculta
+          pkg/koda-clay eval --strict --out smoke.glb --render smoke.png smoke.sculta | tee smoke.txt
+          grep -q "WT=ok" smoke.txt
+          test -s smoke.glb
+          test -s smoke.png
+          # The MCP server answers initialize and lists its tools over stdio.
+          printf '%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | pkg/koda-clay-mcp | tee mcp.txt
+          for t in eval inspect tx export; do grep -q "\"$t\"" mcp.txt; done
+
+      - name: Package
+        run: |
+          tar -czf "${{ matrix.asset }}.tar.gz" -C pkg koda-clay-mcp koda-clay LICENSE NOTICE
+          shasum -a 256 "${{ matrix.asset }}.tar.gz"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}.tar.gz
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/koda-clay-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Draft the release with SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum koda-clay-*.tar.gz | tee SHA256SUMS
+          tag="${GITHUB_REF_NAME}"
+          gh release create "$tag" koda-clay-*.tar.gz SHA256SUMS --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Koda Clay ${tag#koda-clay-v}" \
+            --notes "Koda Clay ${tag#koda-clay-v} for macOS (Apple silicon and Intel): \`koda-clay-mcp\` (MCP server) and \`koda-clay\` (CLI). Based on Sculta by wrong-nebula, built from this fork at ${GITHUB_SHA}. GPL-3.0. Not signed or notarized."
