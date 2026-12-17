@@ -5,11 +5,51 @@
   "publisher": "Sansa (fork of wrong-nebula/sculta)",
   "description": "3D modeling for agents: build parts and assemblies, run booleans, check them, and export GLB, STL or a rendered preview, without Blender.",
   "homepage": "https://github.com/Sansa-Organisation/sculta",
-  "free": { "summary": "Free and open source (GPL-3.0). Runs entirely on this Mac." },
-  "connector": { "kind": "stdio", "command": "sculta-mcp", "args": [] },
-  "skills": { "source": "https://github.com/Sansa-Organisation/sculta/blob/main/SKILL.md" },
+  "free": {
+    "summary": "Free and open source (GPL-3.0). Runs entirely on this Mac."
+  },
+  "license": {
+    "id": "GPL-3.0",
+    "source": "https://github.com/Sansa-Organisation/sculta"
+  },
+  "connector": {
+    "kind": "stdio",
+    "command": "sculta-mcp",
+    "args": []
+  },
+  "binary": {
+    "version": "0.4.7",
+    "path": "sculta-mcp",
+    "assets": {
+      "macos-aarch64": {
+        "url": "https://github.com/wrong-nebula/sculta/releases/download/v0.4.7/sculta-macos-aarch64.tar.gz",
+        "sha256": "5dad2c36edd2341759995ee164d1462e0f54d67aeedbf73d1cc2a4467e7ae554"
+      },
+      "macos-x86_64": {
+        "url": "https://github.com/wrong-nebula/sculta/releases/download/v0.4.7/sculta-macos-x86_64.tar.gz",
+        "sha256": "df10df3d161469af1540b35d14dcd3450871097845d17a4dda5904c4a93af9cc"
+      }
+    }
+  },
+  "skills": {
+    "source": "https://github.com/Sansa-Organisation/sculta/blob/main/SKILL.md"
+  },
   "install": {
-    "claudeCode": ["claude", "mcp", "add", "sculta", "--", "sculta-mcp"],
-    "codex": ["codex", "mcp", "add", "sculta", "--", "sculta-mcp"]
+    "claudeCode": [
+      "claude",
+      "mcp",
+      "add",
+      "sculta",
+      "--",
+      "sculta-mcp"
+    ],
+    "codex": [
+      "codex",
+      "mcp",
+      "add",
+      "sculta",
+      "--",
+      "sculta-mcp"
+    ]
   }
 }
